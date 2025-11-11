@@ -1,0 +1,1771 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LocalConnect | Students & Local Businesses</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- Leaflet CSS -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        :root {
+            --primary: #4361ee;
+            --primary-light: #4895ef;
+            --secondary: #3a0ca3;
+            --accent: #4cc9f0;
+            --accent-light: #70e6ff;
+            --light: #f8f9fa;
+            --dark: #212529;
+            --success: #4bb543;
+            --warning: #ffcc00;
+            --danger: #dc3545;
+            --gray: #6c757d;
+            --light-gray: #e9ecef;
+            --gradient: linear-gradient(135deg, var(--primary), var(--secondary));
+            --gradient-light: linear-gradient(135deg, var(--primary-light), var(--accent));
+        }
+
+        body {
+            background-color: #f5f7fb;
+            color: var(--dark);
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        /* Header Styles */
+        header {
+            background: var(--gradient);
+            color: white;
+            padding: 15px 0;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            transition: all 0.3s ease;
+        }
+
+        .header-scrolled {
+            padding: 10px 0;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 1.5rem;
+            font-weight: 700;
+        }
+
+        .logo i {
+            font-size: 1.8rem;
+            color: var(--accent-light);
+        }
+
+        nav ul {
+            display: flex;
+            list-style: none;
+            gap: 25px;
+        }
+
+        nav a {
+            color: white;
+            text-decoration: none;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            padding: 5px 10px;
+            border-radius: 4px;
+            position: relative;
+        }
+
+        nav a:after {
+            content: '';
+            position: absolute;
+            width: 0;
+            height: 2px;
+            bottom: 0;
+            left: 0;
+            background-color: var(--accent-light);
+            transition: width 0.3s ease;
+        }
+
+        nav a:hover:after {
+            width: 100%;
+        }
+
+        .auth-buttons {
+            display: flex;
+            gap: 15px;
+        }
+
+        .btn {
+            padding: 10px 22px;
+            border-radius: 30px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: none;
+            font-size: 0.95rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .btn-outline {
+            background: transparent;
+            border: 2px solid white;
+            color: white;
+        }
+
+        .btn-outline:hover {
+            background: white;
+            color: var(--primary);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 15px rgba(0, 0, 0, 0.15);
+        }
+
+        .btn-primary {
+            background: var(--accent);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: var(--accent-light);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 15px rgba(0, 0, 0, 0.15);
+        }
+
+        .btn-secondary {
+            background: var(--secondary);
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background: #2d0a8a;
+            transform: translateY(-2px);
+        }
+
+        /* Hero Section */
+        .hero {
+            padding: 100px 0;
+            background: linear-gradient(135deg, #f5f7fb 0%, #e4edf5 100%);
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero:before {
+            content: '';
+            position: absolute;
+            width: 300px;
+            height: 300px;
+            border-radius: 50%;
+            background: var(--gradient-light);
+            top: -150px;
+            right: -150px;
+            opacity: 0.1;
+        }
+
+        .hero:after {
+            content: '';
+            position: absolute;
+            width: 200px;
+            height: 200px;
+            border-radius: 50%;
+            background: var(--gradient-light);
+            bottom: -100px;
+            left: -100px;
+            opacity: 0.1;
+        }
+
+        .hero-content {
+            max-width: 800px;
+            margin: 0 auto;
+            position: relative;
+            z-index: 1;
+        }
+
+        .hero h1 {
+            font-size: 3.2rem;
+            margin-bottom: 20px;
+            color: var(--secondary);
+            line-height: 1.2;
+        }
+
+        .hero p {
+            font-size: 1.2rem;
+            margin: 0 auto 30px;
+            color: #555;
+            max-width: 700px;
+        }
+
+        .hero-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin-top: 30px;
+            flex-wrap: wrap;
+        }
+
+        .btn-large {
+            padding: 14px 32px;
+            font-size: 1.1rem;
+        }
+
+        .stats {
+            display: flex;
+            justify-content: center;
+            gap: 40px;
+            margin-top: 60px;
+            flex-wrap: wrap;
+        }
+
+        .stat-item {
+            text-align: center;
+        }
+
+        .stat-number {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: var(--primary);
+            margin-bottom: 5px;
+        }
+
+        .stat-label {
+            color: var(--gray);
+            font-size: 0.9rem;
+        }
+
+        /* Features Section */
+        .features {
+            padding: 100px 0;
+            background-color: white;
+        }
+
+        .section-title {
+            text-align: center;
+            margin-bottom: 60px;
+        }
+
+        .section-title h2 {
+            font-size: 2.5rem;
+            color: var(--secondary);
+            margin-bottom: 15px;
+            position: relative;
+            display: inline-block;
+        }
+
+        .section-title h2:after {
+            content: '';
+            position: absolute;
+            width: 60px;
+            height: 4px;
+            background: var(--accent);
+            bottom: -10px;
+            left: 50%;
+            transform: translateX(-50%);
+            border-radius: 2px;
+        }
+
+        .section-title p {
+            color: #666;
+            max-width: 700px;
+            margin: 0 auto;
+            font-size: 1.1rem;
+        }
+
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 30px;
+        }
+
+        .feature-card {
+            background: white;
+            border-radius: 15px;
+            padding: 35px 25px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+            transition: transform 0.4s ease, box-shadow 0.4s ease;
+            text-align: center;
+            border: 1px solid #f0f0f0;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .feature-card:before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 5px;
+            background: var(--gradient);
+        }
+
+        .feature-card:hover {
+            transform: translateY(-15px);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.12);
+        }
+
+        .feature-icon {
+            width: 80px;
+            height: 80px;
+            background: var(--gradient);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 25px;
+            color: white;
+            font-size: 2rem;
+            box-shadow: 0 10px 20px rgba(67, 97, 238, 0.3);
+        }
+
+        .feature-card h3 {
+            margin-bottom: 15px;
+            color: var(--secondary);
+            font-size: 1.4rem;
+        }
+
+        /* How It Works */
+        .how-it-works {
+            padding: 100px 0;
+            background: linear-gradient(135deg, #f5f7fb 0%, #e4edf5 100%);
+        }
+
+        .steps {
+            display: flex;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 25px;
+            margin-top: 50px;
+            position: relative;
+        }
+
+        .steps:before {
+            content: '';
+            position: absolute;
+            top: 40px;
+            left: 10%;
+            width: 80%;
+            height: 3px;
+            background: var(--primary-light);
+            z-index: 0;
+        }
+
+        .step {
+            flex: 1;
+            min-width: 220px;
+            text-align: center;
+            padding: 30px 20px;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+            position: relative;
+            z-index: 1;
+            transition: transform 0.3s ease;
+        }
+
+        .step:hover {
+            transform: translateY(-10px);
+        }
+
+        .step-number {
+            width: 60px;
+            height: 60px;
+            background: var(--gradient);
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 20px;
+            font-size: 1.5rem;
+            font-weight: 600;
+            box-shadow: 0 8px 15px rgba(67, 97, 238, 0.3);
+        }
+
+        .step h3 {
+            margin-bottom: 15px;
+            color: var(--secondary);
+        }
+
+        /* Job Listings */
+        .job-listings {
+            padding: 100px 0;
+            background-color: white;
+        }
+
+        .job-search-container {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+            background: white;
+            padding: 20px;
+            border-radius: 15px;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.05);
+        }
+
+        .search-input {
+            flex: 1;
+            padding: 12px 20px;
+            border-radius: 30px;
+            border: 1px solid #ddd;
+            background: white;
+            font-size: 0.95rem;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.05);
+            transition: all 0.3s ease;
+            min-width: 250px;
+        }
+
+        .search-input:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 3px 15px rgba(67, 97, 238, 0.2);
+        }
+
+        .filter-select {
+            padding: 12px 20px;
+            border-radius: 30px;
+            border: 1px solid #ddd;
+            background: white;
+            min-width: 160px;
+            font-size: 0.95rem;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.05);
+            transition: all 0.3s ease;
+        }
+
+        .filter-select:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 3px 15px rgba(67, 97, 238, 0.2);
+        }
+
+        .jobs-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+            gap: 25px;
+        }
+
+        .job-card {
+            background: white;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            border: 1px solid #f0f0f0;
+        }
+
+        .job-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.12);
+        }
+
+        .job-header {
+            padding: 25px 25px 15px;
+            border-bottom: 1px solid #eee;
+            position: relative;
+        }
+
+        .job-title {
+            font-size: 1.3rem;
+            font-weight: 600;
+            margin-bottom: 5px;
+            color: var(--secondary);
+        }
+
+        .job-business {
+            color: var(--gray);
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .job-tags {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .tag {
+            background: var(--light-gray);
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            color: #555;
+        }
+
+        .tag-distance {
+            background: var(--accent);
+            color: white;
+        }
+
+        .job-body {
+            padding: 20px 25px;
+        }
+
+        .job-details {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 15px;
+        }
+
+        .job-detail {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: #666;
+            font-size: 0.9rem;
+        }
+
+        .job-description {
+            margin-bottom: 20px;
+            color: #555;
+            font-size: 0.95rem;
+            line-height: 1.6;
+        }
+
+        .job-footer {
+            padding: 20px 25px;
+            background: #f8f9fa;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .job-rating {
+            color: var(--warning);
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .no-jobs-message {
+            text-align: center;
+            padding: 40px;
+            color: var(--gray);
+            font-size: 1.1rem;
+            grid-column: 1 / -1;
+        }
+
+        /* Map Section */
+        .map-section {
+            padding: 100px 0;
+            background: linear-gradient(135deg, #f5f7fb 0%, #e4edf5 100%);
+        }
+
+        .map-container {
+            height: 500px;
+            border-radius: 15px;
+            overflow: hidden;
+            margin-top: 30px;
+            position: relative;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+        }
+
+        #map {
+            height: 100%;
+            width: 100%;
+            border-radius: 15px;
+        }
+
+        .map-overlay {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.1);
+            max-width: 300px;
+            z-index: 1000;
+        }
+
+        .map-overlay h3 {
+            margin-bottom: 10px;
+            color: var(--secondary);
+        }
+
+        .map-legend {
+            margin-top: 15px;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .legend-color {
+            width: 15px;
+            height: 15px;
+            border-radius: 50%;
+            margin-right: 10px;
+        }
+
+        /* Custom Leaflet Styles */
+        .leaflet-popup-content-wrapper {
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .leaflet-popup-content {
+            margin: 15px 20px;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        .job-popup h3 {
+            color: var(--secondary);
+            margin-bottom: 8px;
+        }
+
+        .job-popup p {
+            margin-bottom: 5px;
+            color: #555;
+        }
+
+        .job-popup .tags {
+            display: flex;
+            gap: 8px;
+            margin: 10px 0;
+            flex-wrap: wrap;
+        }
+
+        .job-popup .tag {
+            background: var(--light-gray);
+            padding: 4px 10px;
+            border-radius: 15px;
+            font-size: 0.75rem;
+            color: #555;
+        }
+
+        .job-popup .tag-distance {
+            background: var(--accent);
+            color: white;
+        }
+
+        /* Chatbot */
+        .chatbot-container {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            z-index: 1000;
+        }
+
+        .chatbot-button {
+            width: 70px;
+            height: 70px;
+            background: var(--gradient);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.8rem;
+            cursor: pointer;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.2);
+            transition: all 0.3s ease;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% { box-shadow: 0 8px 25px rgba(67, 97, 238, 0.4); }
+            50% { box-shadow: 0 8px 30px rgba(67, 97, 238, 0.7); }
+            100% { box-shadow: 0 8px 25px rgba(67, 97, 238, 0.4); }
+        }
+
+        .chatbot-button:hover {
+            transform: scale(1.1);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+        }
+
+        .chatbot-window {
+            position: absolute;
+            bottom: 80px;
+            right: 0;
+            width: 380px;
+            height: 500px;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.2);
+            display: none;
+            flex-direction: column;
+            overflow: hidden;
+            border: 1px solid #f0f0f0;
+        }
+
+        .chatbot-header {
+            background: var(--gradient);
+            color: white;
+            padding: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .chatbot-messages {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            background: #f9f9f9;
+        }
+
+        .message {
+            max-width: 80%;
+            padding: 12px 18px;
+            border-radius: 18px;
+            font-size: 0.95rem;
+            line-height: 1.5;
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .bot-message {
+            background: white;
+            align-self: flex-start;
+            border-bottom-left-radius: 5px;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.05);
+        }
+
+        .user-message {
+            background: var(--primary);
+            color: white;
+            align-self: flex-end;
+            border-bottom-right-radius: 5px;
+            box-shadow: 0 3px 10px rgba(67, 97, 238, 0.2);
+        }
+
+        .chatbot-input {
+            padding: 20px;
+            border-top: 1px solid #eee;
+            display: flex;
+            gap: 10px;
+            background: white;
+        }
+
+        .chatbot-input input {
+            flex: 1;
+            padding: 12px 18px;
+            border: 1px solid #ddd;
+            border-radius: 30px;
+            outline: none;
+            font-size: 0.95rem;
+            transition: all 0.3s ease;
+        }
+
+        .chatbot-input input:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 2px rgba(67, 97, 238, 0.2);
+        }
+
+        .chatbot-input button {
+            background: var(--primary);
+            color: white;
+            border: none;
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .chatbot-input button:hover {
+            background: var(--secondary);
+            transform: scale(1.05);
+        }
+
+        /* Footer */
+        footer {
+            background: var(--dark);
+            color: white;
+            padding: 80px 0 30px;
+        }
+
+        .footer-content {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 40px;
+            margin-bottom: 40px;
+        }
+
+        .footer-column h3 {
+            margin-bottom: 25px;
+            font-size: 1.3rem;
+            position: relative;
+            display: inline-block;
+        }
+
+        .footer-column h3:after {
+            content: '';
+            position: absolute;
+            width: 40px;
+            height: 3px;
+            background: var(--accent);
+            bottom: -8px;
+            left: 0;
+            border-radius: 2px;
+        }
+
+        .footer-links {
+            list-style: none;
+        }
+
+        .footer-links li {
+            margin-bottom: 12px;
+        }
+
+        .footer-links a {
+            color: #bbb;
+            text-decoration: none;
+            transition: color 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .footer-links a:hover {
+            color: white;
+            transform: translateX(5px);
+        }
+
+        .social-icons {
+            display: flex;
+            gap: 15px;
+            margin-top: 25px;
+        }
+
+        .social-icon {
+            width: 42px;
+            height: 42px;
+            background: #333;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            text-decoration: none;
+            transition: all 0.3s ease;
+        }
+
+        .social-icon:hover {
+            background: var(--primary);
+            transform: translateY(-3px);
+        }
+
+        .footer-bottom {
+            text-align: center;
+            padding-top: 30px;
+            border-top: 1px solid #444;
+            color: #bbb;
+            font-size: 0.9rem;
+        }
+
+        /* Responsive */
+        @media (max-width: 992px) {
+            .steps:before {
+                display: none;
+            }
+            
+            .step {
+                margin-bottom: 20px;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .header-content {
+                flex-direction: column;
+                gap: 15px;
+            }
+
+            nav ul {
+                gap: 15px;
+                flex-wrap: wrap;
+                justify-content: center;
+            }
+
+            .hero h1 {
+                font-size: 2.5rem;
+            }
+
+            .hero p {
+                font-size: 1.1rem;
+            }
+
+            .hero-buttons {
+                flex-direction: column;
+                align-items: center;
+            }
+
+            .stats {
+                gap: 30px;
+            }
+
+            .stat-number {
+                font-size: 2rem;
+            }
+
+            .steps {
+                flex-direction: column;
+            }
+
+            .chatbot-window {
+                width: 320px;
+                right: -10px;
+            }
+
+            .map-overlay {
+                max-width: 250px;
+                padding: 15px;
+            }
+        }
+
+        @media (max-width: 576px) {
+            .hero h1 {
+                font-size: 2rem;
+            }
+            
+            .section-title h2 {
+                font-size: 2rem;
+            }
+            
+            .job-search-container {
+                flex-direction: column;
+            }
+            
+            .search-input, .filter-select {
+                width: 100%;
+            }
+            
+            .chatbot-window {
+                width: 300px;
+                right: -20px;
+            }
+
+            .map-overlay {
+                max-width: 200px;
+                padding: 10px;
+                font-size: 0.9rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header id="header">
+        <div class="container">
+            <div class="header-content">
+                <div class="logo">
+                    <i class="fas fa-handshake"></i>
+                    <span>LocalConnect</span>
+                </div>
+                <nav>
+                    <ul>
+                        <li><a href="#home">Home</a></li>
+                        <li><a href="#features">Features</a></li>
+                        <li><a href="#how-it-works">How It Works</a></li>
+                        <li><a href="#jobs">Find Jobs</a></li>
+                        <li><a href="#map">Nearby Jobs</a></li>
+                    </ul>
+                </nav>
+                <div class="auth-buttons">
+                    <button class="btn btn-outline" id="loginBtn">
+                        <i class="fas fa-sign-in-alt"></i> Login
+                    </button>
+                    <button class="btn btn-primary" id="signupBtn">
+                        <i class="fas fa-user-plus"></i> Sign Up
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Hero Section -->
+    <section class="hero" id="home">
+        <div class="container">
+            <div class="hero-content">
+                <h1>Connecting Indian Students with Local Businesses</h1>
+                <p>LocalConnect bridges the gap between students seeking flexible part-time work and local businesses needing reliable help. Find micro-jobs in your Indian neighborhood today!</p>
+                <div class="hero-buttons">
+                    <button class="btn btn-primary btn-large" id="findJobsBtn">
+                        <i class="fas fa-search"></i> Find Jobs
+                    </button>
+                    <button class="btn btn-secondary btn-large" id="postJobBtn">
+                        <i class="fas fa-briefcase"></i> Post a Job
+                    </button>
+                </div>
+                <div class="stats">
+                    <div class="stat-item">
+                        <div class="stat-number" id="jobsCount">142</div>
+                        <div class="stat-label">Jobs Posted</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-number" id="studentsCount">89</div>
+                        <div class="stat-label">Students Hired</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-number" id="businessCount">67</div>
+                        <div class="stat-label">Business Partners</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Features Section -->
+    <section class="features" id="features">
+        <div class="container">
+            <div class="section-title">
+                <h2>Key Features</h2>
+                <p>Our platform is designed to make finding and posting local jobs simple and efficient</p>
+            </div>
+            <div class="features-grid">
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-map-marker-alt"></i>
+                    </div>
+                    <h3>Neighborhood Jobs</h3>
+                    <p>Students see only opportunities within walking distance of their location</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-sms"></i>
+                    </div>
+                    <h3>Instant Text Alerts</h3>
+                    <p>Shop owners get notifications directly via SMS for speed hiring</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-robot"></i>
+                    </div>
+                    <h3>AI Chatbot Support</h3>
+                    <p>Helpful chatbot guides users and answers questions anytime</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-star"></i>
+                    </div>
+                    <h3>Community Ratings</h3>
+                    <p>Trust system where everyone can rate each other for reliability</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- How It Works -->
+    <section class="how-it-works" id="how-it-works">
+        <div class="container">
+            <div class="section-title">
+                <h2>How It Works</h2>
+                <p>Simple steps to connect students with local businesses</p>
+            </div>
+            <div class="steps">
+                <div class="step">
+                    <div class="step-number">1</div>
+                    <h3>Create Profile</h3>
+                    <p>Students and businesses create profiles with their details and preferences</p>
+                </div>
+                <div class="step">
+                    <div class="step-number">2</div>
+                    <h3>Post or Browse Jobs</h3>
+                    <p>Businesses post micro-jobs, students browse opportunities nearby</p>
+                </div>
+                <div class="step">
+                    <div class="step-number">3</div>
+                    <h3>Connect & Communicate</h3>
+                    <p>Instant SMS notifications help businesses and students connect quickly</p>
+                </div>
+                <div class="step">
+                    <div class="step-number">4</div>
+                    <h3>Work & Rate</h3>
+                    <p>Complete the job and rate each other to build community trust</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Job Listings -->
+    <section class="job-listings" id="jobs">
+        <div class="container">
+            <div class="section-title">
+                <h2>Available Jobs</h2>
+                <p>Find flexible part-time work in your neighborhood</p>
+            </div>
+            <div class="job-search-container">
+                <input type="text" class="search-input" id="jobSearch" placeholder="Search for jobs...">
+                <select class="filter-select" id="categoryFilter">
+                    <option value="all">All Categories</option>
+                    <option value="retail">Retail</option>
+                    <option value="food">Food Service</option>
+                    <option value="cleaning">Cleaning</option>
+                    <option value="helper">Helper Tasks</option>
+                </select>
+                <select class="filter-select" id="distanceFilter">
+                    <option value="all">Any Distance</option>
+                    <option value="1">Within 1 km</option>
+                    <option value="3">Within 3 km</option>
+                    <option value="5">Within 5 km</option>
+                </select>
+                <select class="filter-select" id="payFilter">
+                    <option value="all">Any Pay</option>
+                    <option value="100-200">₹100-₹200/hr</option>
+                    <option value="200-300">₹200-₹300/hr</option>
+                    <option value="300+">₹300+/hr</option>
+                </select>
+                <button class="btn btn-primary" id="applyFilters">
+                    <i class="fas fa-filter"></i> Apply Filters
+                </button>
+            </div>
+            <div class="jobs-grid" id="jobsContainer">
+                <!-- Job cards will be dynamically inserted here -->
+            </div>
+        </div>
+    </section>
+
+    <!-- Map Section -->
+    <section class="map-section" id="map">
+        <div class="container">
+            <div class="section-title">
+                <h2>Find Jobs Near You</h2>
+                <p>See available opportunities in your neighborhood on our interactive map</p>
+            </div>
+            <div class="map-container">
+                <div class="map-overlay">
+                    <h3>Nearby Jobs</h3>
+                    <p>We've found <span id="nearbyJobsCount">12</span> jobs within 2 km of your location</p>
+                    <div class="map-legend">
+                        <div class="legend-item">
+                            <div class="legend-color" style="background: var(--primary);"></div>
+                            <span>Retail Jobs (<span id="retailCount">5</span>)</span>
+                        </div>
+                        <div class="legend-item">
+                            <div class="legend-color" style="background: var(--accent);"></div>
+                            <span>Food Service (<span id="foodCount">4</span>)</span>
+                        </div>
+                        <div class="legend-item">
+                            <div class="legend-color" style="background: var(--success);"></div>
+                            <span>Other Jobs (<span id="otherCount">3</span>)</span>
+                        </div>
+                    </div>
+                </div>
+                <div id="map"></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Chatbot -->
+    <div class="chatbot-container">
+        <div class="chatbot-button" id="chatbotToggle">
+            <i class="fas fa-robot"></i>
+        </div>
+        <div class="chatbot-window" id="chatbotWindow">
+            <div class="chatbot-header">
+                <h3>LocalConnect Assistant</h3>
+                <i class="fas fa-times" id="closeChatbot"></i>
+            </div>
+            <div class="chatbot-messages" id="chatbotMessages">
+                <div class="message bot-message">
+                    Hello! I'm your LocalConnect assistant. How can I help you today?
+                </div>
+            </div>
+            <div class="chatbot-input">
+                <input type="text" id="chatbotInput" placeholder="Type your message...">
+                <button id="sendMessage"><i class="fas fa-paper-plane"></i></button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer>
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-column">
+                    <h3>LocalConnect</h3>
+                    <p>Bridging the gap between students and local businesses for flexible part-time work opportunities.</p>
+                    <div class="social-icons">
+                        <a href="#" class="social-icon"><i class="fab fa-facebook-f"></i></a>
+                        <a href="#" class="social-icon"><i class="fab fa-twitter"></i></a>
+                        <a href="#" class="social-icon"><i class="fab fa-instagram"></i></a>
+                        <a href="#" class="social-icon"><i class="fab fa-linkedin-in"></i></a>
+                    </div>
+                </div>
+                <div class="footer-column">
+                    <h3>Quick Links</h3>
+                    <ul class="footer-links">
+                        <li><a href="#home"><i class="fas fa-chevron-right"></i> Home</a></li>
+                        <li><a href="#features"><i class="fas fa-chevron-right"></i> Features</a></li>
+                        <li><a href="#how-it-works"><i class="fas fa-chevron-right"></i> How It Works</a></li>
+                        <li><a href="#jobs"><i class="fas fa-chevron-right"></i> Find Jobs</a></li>
+                        <li><a href="#map"><i class="fas fa-chevron-right"></i> Nearby Jobs</a></li>
+                    </ul>
+                </div>
+                <div class="footer-column">
+                    <h3>For Students</h3>
+                    <ul class="footer-links">
+                        <li><a href="#"><i class="fas fa-chevron-right"></i> Create Profile</a></li>
+                        <li><a href="#"><i class="fas fa-chevron-right"></i> Browse Jobs</a></li>
+                        <li><a href="#"><i class="fas fa-chevron-right"></i> Application Tips</a></li>
+                        <li><a href="#"><i class="fas fa-chevron-right"></i> Safety Guidelines</a></li>
+                    </ul>
+                </div>
+                <div class="footer-column">
+                    <h3>For Businesses</h3>
+                    <ul class="footer-links">
+                        <li><a href="#"><i class="fas fa-chevron-right"></i> Post a Job</a></li>
+                        <li><a href="#"><i class="fas fa-chevron-right"></i> Pricing</a></li>
+                        <li><a href="#"><i class="fas fa-chevron-right"></i> Hiring Tips</a></li>
+                        <li><a href="#"><i class="fas fa-chevron-right"></i> Business Resources</a></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; 2023 LocalConnect. All rights reserved. | Bridging Students and Local Businesses</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Leaflet JS -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+    <script>
+        // Static job data for India
+        const jobsData = [
+            {
+                id: 1,
+                title: "Shop Assistant",
+                business: "Mobile Repair Hub",
+                category: "retail",
+                distance: 0.8,
+                pay: 150,
+                duration: "4 hours",
+                description: "Help with customer service, organizing inventory, and basic shop maintenance. No experience required.",
+                rating: 4,
+                reviews: 12,
+                lat: 28.6139,
+                lng: 77.2090,
+                city: "Delhi"
+            },
+            {
+                id: 2,
+                title: "Cafe Helper",
+                business: "Brew & Bites Cafe",
+                category: "food",
+                distance: 1.2,
+                pay: 160,
+                duration: "3 hours",
+                description: "Assist with cleaning tables, taking orders, and basic food prep during busy hours. Flexible shifts available.",
+                rating: 4.5,
+                reviews: 24,
+                lat: 19.0760,
+                lng: 72.8777,
+                city: "Mumbai"
+            },
+            {
+                id: 3,
+                title: "Cleaning Assistant",
+                business: "Book Nook Store",
+                category: "cleaning",
+                distance: 0.5,
+                pay: 140,
+                duration: "2 hours",
+                description: "Help with evening cleanup - organizing shelves, sweeping, and general tidying. Perfect after classes.",
+                rating: 5,
+                reviews: 8,
+                lat: 12.9716,
+                lng: 77.5946,
+                city: "Bangalore"
+            },
+            {
+                id: 4,
+                title: "Delivery Helper",
+                business: "Quick Mart Grocery",
+                category: "helper",
+                distance: 1.8,
+                pay: 180,
+                duration: "3 hours",
+                description: "Assist with local deliveries, packing orders, and customer service. Must have a bicycle.",
+                rating: 4.2,
+                reviews: 15,
+                lat: 13.0827,
+                lng: 80.2707,
+                city: "Chennai"
+            },
+            {
+                id: 5,
+                title: "Retail Assistant",
+                business: "Fashion Boutique",
+                category: "retail",
+                distance: 2.1,
+                pay: 170,
+                duration: "5 hours",
+                description: "Help customers, organize displays, and manage inventory. Fashion knowledge is a plus.",
+                rating: 4.7,
+                reviews: 19,
+                lat: 22.5726,
+                lng: 88.3639,
+                city: "Kolkata"
+            },
+            {
+                id: 6,
+                title: "Kitchen Helper",
+                business: "Pizza Palace",
+                category: "food",
+                distance: 0.9,
+                pay: 150,
+                duration: "4 hours",
+                description: "Assist with food preparation, cleaning, and basic kitchen tasks. Evening shifts available.",
+                rating: 4.0,
+                reviews: 11,
+                lat: 17.3850,
+                lng: 78.4867,
+                city: "Hyderabad"
+            },
+            {
+                id: 7,
+                title: "Library Assistant",
+                business: "City Public Library",
+                category: "helper",
+                distance: 1.5,
+                pay: 130,
+                duration: "3 hours",
+                description: "Help with book organization, customer assistance, and maintaining quiet study environment.",
+                rating: 4.3,
+                reviews: 7,
+                lat: 26.9124,
+                lng: 75.7873,
+                city: "Jaipur"
+            },
+            {
+                id: 8,
+                title: "Tutor Assistant",
+                business: "Learning Center",
+                category: "helper",
+                distance: 0.7,
+                pay: 200,
+                duration: "2 hours",
+                description: "Assist primary school students with homework and basic concepts. Teaching experience preferred.",
+                rating: 4.8,
+                reviews: 14,
+                lat: 23.0225,
+                lng: 72.5714,
+                city: "Ahmedabad"
+            }
+        ];
+
+        // DOM Elements
+        const jobsContainer = document.getElementById('jobsContainer');
+        const jobSearch = document.getElementById('jobSearch');
+        const categoryFilter = document.getElementById('categoryFilter');
+        const distanceFilter = document.getElementById('distanceFilter');
+        const payFilter = document.getElementById('payFilter');
+        const applyFilters = document.getElementById('applyFilters');
+        const findJobsBtn = document.getElementById('findJobsBtn');
+        const postJobBtn = document.getElementById('postJobBtn');
+        const loginBtn = document.getElementById('loginBtn');
+        const signupBtn = document.getElementById('signupBtn');
+
+        // Map variables
+        let map;
+        let markers = [];
+
+        // Initialize the page with all jobs
+        document.addEventListener('DOMContentLoaded', function() {
+            displayJobs(jobsData);
+            setupEventListeners();
+            setupChatbot();
+            initMap();
+        });
+
+        // Initialize the map centered on India
+        function initMap() {
+            // Create a map centered on India
+            map = L.map('map').setView([22.3511, 78.6677], 5);
+
+            // Add OpenStreetMap tiles
+            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+            }).addTo(map);
+
+            // Add job markers to the map
+            addJobMarkers(jobsData);
+        }
+
+        // Add job markers to the map
+        function addJobMarkers(jobs) {
+            // Clear existing markers
+            markers.forEach(marker => map.removeLayer(marker));
+            markers = [];
+
+            // Add new markers
+            jobs.forEach(job => {
+                // Create custom icon based on job category
+                const iconColor = getCategoryColor(job.category);
+                const customIcon = L.divIcon({
+                    className: 'custom-marker',
+                    html: `<div style="background-color: ${iconColor}; width: 25px; height: 25px; border-radius: 50%; border: 3px solid white; box-shadow: 0 2px 5px rgba(0,0,0,0.3);"></div>`,
+                    iconSize: [25, 25],
+                    iconAnchor: [12, 12]
+                });
+
+                const marker = L.marker([job.lat, job.lng], {icon: customIcon})
+                    .addTo(map)
+                    .bindPopup(createJobPopup(job));
+                
+                markers.push(marker);
+            });
+
+            // Update map counts
+            updateMapCounts(jobs);
+        }
+
+        // Get color for job category
+        function getCategoryColor(category) {
+            const colors = {
+                'retail': '#4361ee',
+                'food': '#4cc9f0',
+                'cleaning': '#4bb543',
+                'helper': '#ffcc00'
+            };
+            return colors[category] || '#6c757d';
+        }
+
+        // Create job popup content
+        function createJobPopup(job) {
+            return `
+                <div class="job-popup">
+                    <h3>${job.title}</h3>
+                    <p><strong>${job.business}</strong> - ${job.city}</p>
+                    <div class="tags">
+                        <span class="tag">${getCategoryName(job.category)}</span>
+                        <span class="tag tag-distance">${job.distance} km away</span>
+                    </div>
+                    <p><i class="far fa-clock"></i> ${job.duration}</p>
+                    <p><i class="fas fa-rupee-sign"></i> ₹${job.pay}/hr</p>
+                    <p>${job.description}</p>
+                    <button class="btn btn-primary" onclick="applyForJob(${job.id})" style="margin-top: 10px; width: 100%;">
+                        Apply Now
+                    </button>
+                </div>
+            `;
+        }
+
+        // Update map counts
+        function updateMapCounts(jobs) {
+            const retailCount = jobs.filter(job => job.category === 'retail').length;
+            const foodCount = jobs.filter(job => job.category === 'food').length;
+            const otherCount = jobs.filter(job => job.category !== 'retail' && job.category !== 'food').length;
+            
+            document.getElementById('nearbyJobsCount').textContent = jobs.length;
+            document.getElementById('retailCount').textContent = retailCount;
+            document.getElementById('foodCount').textContent = foodCount;
+            document.getElementById('otherCount').textContent = otherCount;
+        }
+
+        // Display jobs in the grid
+        function displayJobs(jobs) {
+            jobsContainer.innerHTML = '';
+            
+            if (jobs.length === 0) {
+                jobsContainer.innerHTML = '<div class="no-jobs-message">No jobs found matching your criteria. Try adjusting your filters.</div>';
+                return;
+            }
+            
+            jobs.forEach(job => {
+                const jobCard = document.createElement('div');
+                jobCard.className = 'job-card';
+                jobCard.innerHTML = `
+                    <div class="job-header">
+                        <h3 class="job-title">${job.title}</h3>
+                        <p class="job-business"><i class="fas fa-store"></i> ${job.business} - ${job.city}</p>
+                        <div class="job-tags">
+                            <span class="tag">${getCategoryName(job.category)}</span>
+                            <span class="tag tag-distance">${job.distance} km away</span>
+                        </div>
+                    </div>
+                    <div class="job-body">
+                        <div class="job-details">
+                            <div class="job-detail">
+                                <i class="far fa-clock"></i>
+                                <span>${job.duration}</span>
+                            </div>
+                            <div class="job-detail">
+                                <i class="fas fa-rupee-sign"></i>
+                                <span>₹${job.pay}/hr</span>
+                            </div>
+                        </div>
+                        <p class="job-description">${job.description}</p>
+                    </div>
+                    <div class="job-footer">
+                        <div class="job-rating">
+                            ${generateStarRating(job.rating)}
+                            <span>(${job.reviews})</span>
+                        </div>
+                        <button class="btn btn-primary apply-job" data-id="${job.id}">
+                            Apply Now
+                        </button>
+                    </div>
+                `;
+                jobsContainer.appendChild(jobCard);
+            });
+            
+            // Add event listeners to apply buttons
+            document.querySelectorAll('.apply-job').forEach(button => {
+                button.addEventListener('click', function() {
+                    const jobId = this.getAttribute('data-id');
+                    applyForJob(jobId);
+                });
+            });
+        }
+
+        // Generate star rating HTML
+        function generateStarRating(rating) {
+            let stars = '';
+            const fullStars = Math.floor(rating);
+            const hasHalfStar = rating % 1 !== 0;
+            
+            for (let i = 0; i < fullStars; i++) {
+                stars += '<i class="fas fa-star"></i>';
+            }
+            
+            if (hasHalfStar) {
+                stars += '<i class="fas fa-star-half-alt"></i>';
+            }
+            
+            const emptyStars = 5 - Math.ceil(rating);
+            for (let i = 0; i < emptyStars; i++) {
+                stars += '<i class="far fa-star"></i>';
+            }
+            
+            return stars;
+        }
+
+        // Get category display name
+        function getCategoryName(category) {
+            const categories = {
+                'retail': 'Retail',
+                'food': 'Food Service',
+                'cleaning': 'Cleaning',
+                'helper': 'Helper Tasks'
+            };
+            return categories[category] || category;
+        }
+
+        // Filter jobs based on criteria
+        function filterJobs() {
+            const searchTerm = jobSearch.value.toLowerCase();
+            const category = categoryFilter.value;
+            const distance = distanceFilter.value;
+            const pay = payFilter.value;
+            
+            const filteredJobs = jobsData.filter(job => {
+                // Search term filter
+                const matchesSearch = job.title.toLowerCase().includes(searchTerm) || 
+                                    job.business.toLowerCase().includes(searchTerm) ||
+                                    job.description.toLowerCase().includes(searchTerm) ||
+                                    job.city.toLowerCase().includes(searchTerm);
+                
+                // Category filter
+                const matchesCategory = category === 'all' || job.category === category;
+                
+                // Distance filter
+                let matchesDistance = true;
+                if (distance !== 'all') {
+                    matchesDistance = job.distance <= parseFloat(distance);
+                }
+                
+                // Pay filter
+                let matchesPay = true;
+                if (pay !== 'all') {
+                    if (pay === '100-200') {
+                        matchesPay = job.pay >= 100 && job.pay <= 200;
+                    } else if (pay === '200-300') {
+                        matchesPay = job.pay >= 200 && job.pay <= 300;
+                    } else if (pay === '300+') {
+                        matchesPay = job.pay > 300;
+                    }
+                }
+                
+                return matchesSearch && matchesCategory && matchesDistance && matchesPay;
+            });
+            
+            displayJobs(filteredJobs);
+            addJobMarkers(filteredJobs);
+        }
+
+        // Apply for a job
+        function applyForJob(jobId) {
+            const job = jobsData.find(j => j.id == jobId);
+            if (job) {
+                alert(`Application submitted for "${job.title}" at ${job.business} in ${job.city}! The business will contact you shortly.`);
+            }
+        }
+
+        // Setup event listeners
+        function setupEventListeners() {
+            applyFilters.addEventListener('click', filterJobs);
+            
+            // Apply filters when Enter is pressed in search
+            jobSearch.addEventListener('keyup', function(event) {
+                if (event.key === 'Enter') {
+                    filterJobs();
+                }
+            });
+            
+            // Apply filters when filter values change
+            categoryFilter.addEventListener('change', filterJobs);
+            distanceFilter.addEventListener('change', filterJobs);
+            payFilter.addEventListener('change', filterJobs);
+            
+            // Navigation buttons
+            findJobsBtn.addEventListener('click', function() {
+                document.getElementById('jobs').scrollIntoView({ behavior: 'smooth' });
+            });
+            
+            postJobBtn.addEventListener('click', function() {
+                alert('Business registration page would open here in a full implementation.');
+            });
+            
+            loginBtn.addEventListener('click', function() {
+                alert('Login modal would open here in a full implementation.');
+            });
+            
+            signupBtn.addEventListener('click', function() {
+                alert('Signup modal would open here in a full implementation.');
+            });
+            
+            // Header scroll effect
+            window.addEventListener('scroll', function() {
+                const header = document.getElementById('header');
+                if (window.scrollY > 50) {
+                    header.classList.add('header-scrolled');
+                } else {
+                    header.classList.remove('header-scrolled');
+                }
+            });
+        }
+
+        // Chatbot functionality
+        function setupChatbot() {
+            const chatbotToggle = document.getElementById('chatbotToggle');
+            const chatbotWindow = document.getElementById('chatbotWindow');
+            const closeChatbot = document.getElementById('closeChatbot');
+            const sendMessage = document.getElementById('sendMessage');
+            const chatbotInput = document.getElementById('chatbotInput');
+            const chatbotMessages = document.getElementById('chatbotMessages');
+            
+            // Toggle chatbot window
+            chatbotToggle.addEventListener('click', function() {
+                chatbotWindow.style.display = chatbotWindow.style.display === 'flex' ? 'none' : 'flex';
+            });
+            
+            // Close chatbot
+            closeChatbot.addEventListener('click', function() {
+                chatbotWindow.style.display = 'none';
+            });
+            
+            // Send message
+            sendMessage.addEventListener('click', function() {
+                sendUserMessage();
+            });
+            
+            chatbotInput.addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    sendUserMessage();
+                }
+            });
+            
+            function sendUserMessage() {
+                const message = chatbotInput.value.trim();
+                if (message) {
+                    // Add user message
+                    addMessage(message, 'user');
+                    chatbotInput.value = '';
+                    
+                    // Simulate bot response after a short delay
+                    setTimeout(function() {
+                        const botResponse = generateBotResponse(message);
+                        addMessage(botResponse, 'bot');
+                    }, 1000);
+                }
+            }
+            
+            function addMessage(text, sender) {
+                const messageDiv = document.createElement('div');
+                messageDiv.classList.add('message');
+                messageDiv.classList.add(sender === 'user' ? 'user-message' : 'bot-message');
+                messageDiv.textContent = text;
+                chatbotMessages.appendChild(messageDiv);
+                chatbotMessages.scrollTop = chatbotMessages.scrollHeight;
+            }
+            
+            function generateBotResponse(userMessage) {
+                const lowerMessage = userMessage.toLowerCase();
+                
+                if (lowerMessage.includes('hello') || lowerMessage.includes('hi')) {
+                    return "Hello! How can I assist you with LocalConnect today?";
+                } else if (lowerMessage.includes('job') || lowerMessage.includes('work')) {
+                    return "You can browse available jobs using the 'Find Jobs' section. Filter by distance, category, or pay rate to find the perfect match!";
+                } else if (lowerMessage.includes('business') || lowerMessage.includes('post')) {
+                    return "Businesses can post jobs by signing up and creating a business profile. You'll get instant SMS notifications when students apply!";
+                } else if (lowerMessage.includes('distance') || lowerMessage.includes('nearby')) {
+                    return "Our platform shows you jobs within walking distance. You can filter by specific distances in the job search section.";
+                } else if (lowerMessage.includes('safe') || lowerMessage.includes('trust')) {
+                    return "We have a community rating system where both students and businesses can rate each other. This helps build trust and ensures a safe experience for everyone.";
+                } else if (lowerMessage.includes('sign up') || lowerMessage.includes('register')) {
+                    return "Click the 'Sign Up' button in the top right corner. You can register as a student looking for work or as a business wanting to post jobs.";
+                } else if (lowerMessage.includes('apply') || lowerMessage.includes('application')) {
+                    return "To apply for a job, simply click the 'Apply Now' button on any job listing. The business will receive your application and contact you if interested.";
+                } else if (lowerMessage.includes('map')) {
+                    return "The interactive map shows job locations across India. Click on any marker to see job details and apply directly from the popup.";
+                } else if (lowerMessage.includes('india') || lowerMessage.includes('city')) {
+                    return "We currently have job opportunities in major Indian cities including Delhi, Mumbai, Bangalore, Chennai, Kolkata, Hyderabad, Jaipur, and Ahmedabad.";
+                } else {
+                    return "I'm here to help with LocalConnect! You can ask me about finding jobs, posting jobs, safety features, or how to get started.";
+                }
+            }
+            
+            // Simulate initial bot message after a delay
+            setTimeout(function() {
+                if (chatbotMessages.children.length === 1) {
+                    addMessage("Need help finding local jobs or posting opportunities? I'm here to assist!", 'bot');
+                }
+            }, 3000);
+        }
+    </script>
+</body>
+</html>
